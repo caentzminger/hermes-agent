@@ -8,6 +8,31 @@ sidebar_position: 1
 
 This page covers setting up inference providers for Hermes Agent — from cloud APIs like OpenRouter and Anthropic, to self-hosted endpoints like Ollama and vLLM, to advanced routing and fallback configurations. You need at least one provider configured to use Hermes.
 
+### Tailscale Aperture
+
+[Aperture](https://tailscale.com/docs/features/aperture) is reached over your
+tailnet and injects the upstream model-provider credentials itself. Its
+canonical MagicDNS endpoint is `http://ai/v1`; model discovery uses
+`GET http://ai/v1/models`, whose OpenAI-shaped response contains model IDs in
+`data[].id`. Requests use the OpenAI Chat Completions API and must include
+`model` and `messages`. There is no Aperture bearer credential: set the
+non-secret compatibility placeholder `APERTURE_API_KEY=not-needed` in
+`~/.hermes/.env` because OpenAI clients require a non-empty key.
+
+If your tailnet administrator assigned Aperture a different hostname, keep
+the placeholder in `.env` and put the behavioral endpoint selection in
+`~/.hermes/config.yaml`:
+
+```yaml
+model:
+  provider: aperture
+  base_url: http://your-aperture-host/v1
+```
+
+Configure or sign up for Aperture at
+[aperture.tailscale.com](https://aperture.tailscale.com), then select the
+provider with `hermes model`.
+
 ## Inference Providers
 
 You need at least one way to connect to an LLM. Use `hermes model` to switch providers and models interactively, or configure directly:
@@ -31,6 +56,7 @@ You need at least one way to connect to an LLM. Use `hermes model` to switch pro
 | **GMI Cloud** | `GMI_API_KEY` in `~/.hermes/.env` (provider: `gmi`; aliases: `gmi-cloud`, `gmicloud`) |
 | **Nebius Token Factory** | `NEBIUS_API_KEY` in `~/.hermes/.env` (provider: `nebius-token-factory`; aliases: `nebius`, `nebius-tf`, `tokenfactory`) |
 | **Actual Computer** | `ACTUAL_API_KEY` in `~/.hermes/.env` for the hosted relay, or `ACTUAL_BASE_URL=http://127.0.0.1:8080` for the local daemon — no key needed on loopback (provider: `actual`; aliases: `actual-computer`, `actualcomputer`, `aci`) |
+| **Tailscale Aperture** | `APERTURE_API_KEY=not-needed` in `~/.hermes/.env` (provider: `aperture`; alias: `tailscale-aperture`; tailnet access supplies authentication) |
 | **MiniMax** | `MINIMAX_API_KEY` in `~/.hermes/.env` (provider: `minimax`) |
 | **MiniMax China** | `MINIMAX_CN_API_KEY` in `~/.hermes/.env` (provider: `minimax-cn`) |
 | **xAI (Grok) — Responses API** | `XAI_API_KEY` in `~/.hermes/.env` (provider: `xai`) |
