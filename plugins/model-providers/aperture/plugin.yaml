@@ -1,0 +1,5 @@
+name: aperture-provider
+kind: model-provider
+version: 1.0.0
+description: Tailscale Aperture tailnet AI gateway
+author: Tailscale Inc.
